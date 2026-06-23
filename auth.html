@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TaskFlow v5 — Вход | ГАПОУ КК ЛСПК</title>
+<!--
+  ================================================================
+  МЕТА-ТЕГИ СТРАНИЦЫ АВТОРИЗАЦИИ
+  ПМ.08 «Разработка дизайна веб-приложений», Тема 1 + Тема 6
+  ================================================================
+-->
+<meta name="description" content="Вход в систему управления проектами TaskFlow — ГАПОУ КК «Ленинградский социально-педагогический колледж»">
+<meta name="robots" content="noindex, nofollow">
+<!--
+  ФАВИКОН — Задание Тема 6: «Создание значка (фавикон)»
+  ▸ Формат: SVG (масштабируемый, стандарт W3C)
+  ▸ Единый фавикон для всего сайта (обе страницы: auth + index)
+  ▸ Цвет: #3B6AC1 — корпоративный синий, тот же стиль что и сайт
+  ▸ Простой узнаваемый символ — мини-канбан (суть TaskFlow)
+-->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B6AC1'/%3E%3Cpath d='M7 9h7v3H7zM7 14h7v3H7zM7 19h7v3H7zM18 9h7v3h-7zM18 14h7v3h-7z' fill='white'/%3E%3Crect x='18' y='19' width='7' height='3' rx='1' fill='white' opacity='.5'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B6AC1'/%3E%3Cpath d='M7 9h7v3H7zM7 14h7v3H7zM7 19h7v3H7zM18 9h7v3h-7zM18 14h7v3h-7z' fill='white'/%3E%3Crect x='18' y='19' width='7' height='3' rx='1' fill='white' opacity='.5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B6AC1'/%3E%3Cpath d='M7 9h7v3H7zM7 14h7v3H7zM7 19h7v3H7zM18 9h7v3h-7zM18 14h7v3h-7z' fill='white'/%3E%3Crect x='18' y='19' width='7' height='3' rx='1' fill='white' opacity='.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  ================================================================
+  CSS-ПЕРЕМЕННЫЕ — Страница авторизации TaskFlow
+  ================================================================
+  Задание ПМ.08 Тема 2:
+  «Анализ цветового решения в зависимости от аудитории»
+  Та же серо-синяя корпоративная гамма, что и в index.html —
+  единый стиль обеспечивает целостность дизайн-концепции.
+
+  ТИПОГРАФИКА (Задание: «Удобство восприятия текста»):
+  Шрифт: Nunito / Nunito Sans — единый для всего приложения.
+  Форма авторизации: поля выровнены по левому краю, подписи
+  полей — 12px полужирный (label), значения — 13px (input).
+  Кнопки: Nunito 14px 800 weight — чёткость, читаемость.
+  ================================================================
+*/
+:root {
+  /* Акцентные цвета (серо-синяя корпоративная гамма) */
+  --accent:#3B6AC1;    /* основной синий */
+  --accent2:#5B8EF0;   /* светло-синий */
+  --accent3:#7BA7FF;   /* голубой */
+  --accent-light:#EBF0FB;
+  --accent-glow:rgba(59,106,193,.25);
+  /* Фоны */
+  --bg:#F0F4FA;
+  --bg2:#FFFFFF;
+  --bg3:#E8EDF7;
+  /* Цвета текста */
+  --text:#111827;
+  --text2:#5A6580;
+  --text3:#9AA3B8;
+  --border:#DDE3EF;
+  /* Тени */
+  --shadow:0 2px 16px rgba(30,42,70,.07);
+  --shadow-lg:0 8px 40px rgba(30,42,70,.13);
+  /* Скругления */
+  --radius:14px;--radius-sm:9px;
+  /* Семантические цвета */
+  --danger:#E85454;    /* ошибка валидации */
+  --success:#2ECC8A;   /* успешный вход */
+  --warn:#F5A623;      /* предупреждение */
+  /* Анимация */
+  --transition:all 0.25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0D1117;--bg2:#161B27;--bg3:#1E2537;
+  --text:#E2E8F8;--text2:#7A88A8;--text3:#4A5570;
+  --border:#232D42;--shadow:0 2px 16px rgba(0,0,0,.3);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.5);
+  --accent-light:#1A2440;--accent-glow:rgba(91,142,240,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Nunito Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+
+canvas#bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4}
+
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+
+.auth-card{background:var(--bg2);border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow-lg);width:100%;max-width:420px;overflow:hidden;animation:cardPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes cardPop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.auth-header{background:linear-gradient(135deg,#111827 0%,#1a2540 100%);padding:28px 32px 24px;text-align:center;position:relative;overflow:hidden}
+.auth-header::before{content:'';position:absolute;top:-40px;left:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(91,142,240,.3),transparent 70%);pointer-events:none}
+.auth-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.auth-logo-text{font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;color:#fff}
+.auth-logo-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px}
+.auth-school{font-size:11px;color:rgba(255,255,255,.4);font-weight:600}
+
+.auth-tabs{display:flex;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:14px;text-align:center;font:700 13px 'Nunito',sans-serif;color:var(--text3);cursor:pointer;border:none;background:none;transition:var(--transition);border-bottom:2px solid transparent;margin-bottom:-1px}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-tab:hover:not(.active){color:var(--text);background:var(--bg3)}
+
+.auth-body{padding:24px 28px 28px}
+.auth-panel{display:none;animation:fadeSlide .25s ease both}
+.auth-panel.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;letter-spacing:.3px}
+.form-group input,.form-group select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;font:500 13px 'Nunito Sans',sans-serif;color:var(--text);outline:none;transition:var(--transition)}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.form-group input.error{border-color:var(--danger);box-shadow:0 0 0 3px rgba(232,84,84,.15)}
+.field-error{font-size:11px;color:var(--danger);font-weight:600;margin-top:4px;display:none}
+.field-error.show{display:block}
+
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:38px}
+.pass-toggle{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);padding:2px;transition:color .2s}
+.pass-toggle:hover{color:var(--accent)}
+
+.btn-auth{width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;font:800 14px 'Nunito',sans-serif;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 4px 14px rgba(59,106,193,.35);margin-top:4px}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,106,193,.45)}
+.btn-auth:active{transform:scale(.98)}
+.btn-auth:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+.auth-link{font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;background:none;border:none;text-decoration:underline;text-underline-offset:3px}
+.auth-link:hover{color:var(--accent2)}
+
+.auth-msg{font-size:12px;padding:10px 13px;border-radius:8px;font-weight:600;margin-bottom:14px;display:none}
+.auth-msg.show{display:block}
+.auth-msg.error{background:rgba(232,84,84,.1);color:var(--danger);border:1px solid rgba(232,84,84,.25)}
+.auth-msg.success{background:rgba(46,204,138,.1);color:var(--success);border:1px solid rgba(46,204,138,.25)}
+.auth-msg.info{background:rgba(91,142,240,.1);color:var(--accent2);border:1px solid rgba(91,142,240,.25)}
+
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:11px;font-weight:700}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PROFILES LIST */
+.profiles-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;margin-bottom:14px}
+.profile-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:var(--transition);background:var(--bg)}
+.profile-row:hover{border-color:var(--accent);background:var(--accent-light)}
+.profile-row.selected{border-color:var(--accent);background:var(--accent-light);box-shadow:0 0 0 2px var(--accent-glow)}
+.prow-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden}
+.prow-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prow-info{flex:1;min-width:0}
+.prow-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow-role{font-size:11px;color:var(--text3);font-weight:600}
+.prow-check{color:var(--accent);font-size:16px;display:none}
+.profile-row.selected .prow-check{display:block}
+
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:440px){.form-row-2{grid-template-columns:1fr}}
+
+.strength-bar{height:3px;border-radius:99px;background:var(--bg3);margin-top:6px;overflow:hidden}
+.strength-fill{height:100%;border-radius:99px;transition:width .3s,background .3s;width:0}
+
+.theme-toggle-auth{position:fixed;top:16px;right:16px;background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:7px 9px;cursor:pointer;color:var(--text2);z-index:10;display:flex}
+.theme-toggle-auth:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ================================================================
+   3D CSS ELEMENT v2 — Улучшенный Tridiv-style изометрический канбан
+   ПМ.08 Тема: «Создание 3D-графических элементов средствами CSS»
+   Метод: CSS transform-style:preserve-3d + perspective + градиенты
+   Улучшения: реалистичные грани, внутренние карточки, свечение,
+   тени, орбитальные частицы, progress-bars, аватары исполнителей.
+   ================================================================ */
+
+/* Макет — двухколоночный на широких экранах */
+.auth-wrap{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  position:relative;
+  z-index:1;
+  gap:64px;
+  flex-wrap:wrap;
+}
+
+/* 3D-сцена обёртка */
+.scene-3d {
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  user-select:none;
+}
+@media(min-width:960px){ .scene-3d{display:flex;} }
+
+/* Заголовок сцены */
+.scene-3d-title {
+  font-family:'Nunito',sans-serif;
+  font-size:18px; font-weight:900;
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-.3px;
+}
+.scene-3d-sub {
+  font-size:11px; font-weight:600; color:var(--text3);
+  text-align:center; margin-top:-14px;
+  letter-spacing:.5px; text-transform:uppercase;
+}
+
+/* Hint — подсказка для взаимодействия */
+.scene-3d-hint {
+  font-size:10px; color:var(--text3); font-weight:600;
+  display:flex; align-items:center; gap:5px;
+  animation: hintFade 2s ease-in-out 1.5s both;
+}
+@keyframes hintFade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.scene-3d-hint svg { opacity:.6; }
+
+/* Основная сцена перспективы */
+.css3d-stage {
+  width:340px; height:360px;
+  perspective:900px;
+  perspective-origin:50% 35%;
+  position:relative;
+  cursor:grab;
+}
+.css3d-stage:active { cursor:grabbing; }
+
+/* Кольцо свечения под сценой */
+.css3d-stage::before {
+  content:'';
+  position:absolute;
+  bottom:10px; left:50%;
+  transform:translateX(-50%);
+  width:240px; height:40px;
+  background:radial-gradient(ellipse,rgba(59,106,193,.22) 0%,transparent 70%);
+  pointer-events:none;
+  animation:glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:.6;transform:translateX(-50%) scaleX(1)}50%{opacity:1;transform:translateX(-50%) scaleX(1.1)}}
+
+/* Вся 3D группа — вращается */
+.css3d-group {
+  width:100%; height:100%;
+  transform-style:preserve-3d;
+  animation:boardSpin 18s ease-in-out infinite;
+  position:relative;
+}
+@keyframes boardSpin {
+  0%   { transform:rotateX(-24deg) rotateY(-35deg); }
+  20%  { transform:rotateX(-20deg) rotateY(-5deg);  }
+  45%  { transform:rotateX(-24deg) rotateY(30deg);  }
+  70%  { transform:rotateX(-28deg) rotateY(5deg);   }
+  100% { transform:rotateX(-24deg) rotateY(-35deg); }
+}
+
+/* ── ПЛАТФОРМА-СТОЛ ── */
+.board-table {
+  position:absolute;
+  width:260px; height:14px;
+  left:40px; top:280px;
+  transform-style:preserve-3d;
+}
+.bt-top {
+  position:absolute; width:260px; height:100px;
+  left:0; top:0;
+  background:linear-gradient(160deg,#d4e2fa 0%,#b8cef5 40%,#a0baf0 100%);
+  border:1.5px solid rgba(91,142,240,.35);
+  border-radius:4px 4px 0 0;
+  transform:rotateX(90deg) translateZ(7px);
+  box-shadow:inset 0 0 20px rgba(59,106,193,.08);
+}
+.bt-top::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.18) 50%,transparent 100%);
+  border-radius:inherit;
+}
+.bt-front {
+  position:absolute; width:260px; height:14px;
+  left:0; top:0;
+  background:linear-gradient(180deg,#96b5e8,#6d90d0);
+  border:1px solid rgba(59,106,193,.3);
+  transform:translateZ(7px);
+}
+.bt-right {
+  position:absolute; width:100px; height:14px;
+  left:0; top:0;
+  background:linear-gradient(180deg,#7ea4de,#547ab8);
+  border:1px solid rgba(59,106,193,.25);
+  transform:rotateY(90deg) translateZ(260px);
+}
+.bt-back {
+  position:absolute; width:260px; height:14px;
+  left:0; top:0;
+  background:#4a6eb0;
+  transform:rotateY(180deg) translateZ(0px);
+}
+[data-theme="dark"] .bt-top   {background:linear-gradient(160deg,#192440,#111a35,#0d1528);border-color:rgba(91,142,240,.25)}
+[data-theme="dark"] .bt-front {background:linear-gradient(180deg,#16213a,#0e1830)}
+[data-theme="dark"] .bt-right {background:linear-gradient(180deg,#111c35,#0a1428)}
+
+/* ── КАНБАН-КОЛОНКА (коробка-параллелепипед) ── */
+.kbox {
+  position:absolute;
+  transform-style:preserve-3d;
+  /* CSS-переменные для гибкости */
+  --w:64px; --d:90px; --h:140px;
+  --ct:#5B8EF0; --cf:#3B6AC1; --cs:#2750a0; --cb:#1f3f82;
+}
+
+/* Грани коробки */
+.kf { position:absolute; }
+
+/* Передняя */
+.kf-front {
+  width:var(--w); height:var(--h);
+  background:linear-gradient(180deg, color-mix(in srgb,var(--cf) 115%,white), var(--cf));
+  border:1px solid rgba(255,255,255,.18);
+  transform:translateZ(calc(var(--d)/2));
+  top:0; left:0;
+  border-radius:2px 2px 0 0;
+  overflow:hidden;
+}
+.kf-front::before { /* блик */
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),transparent);
+  pointer-events:none;
+}
+
+/* Задняя */
+.kf-back {
+  width:var(--w); height:var(--h);
+  background:var(--cb);
+  transform:rotateY(180deg) translateZ(calc(var(--d)/2));
+  top:0; left:0;
+}
+
+/* Правая */
+.kf-right {
+  width:var(--d); height:var(--h);
+  background:linear-gradient(90deg,var(--cs),color-mix(in srgb,var(--cs) 80%,black));
+  border:1px solid rgba(0,0,0,.15);
+  transform:rotateY(90deg) translateZ(calc(var(--w) - var(--d)/2));
+  top:0; left:0;
+}
+
+/* Левая */
+.kf-left {
+  width:var(--d); height:var(--h);
+  background:color-mix(in srgb,var(--cs) 90%,black);
+  border:1px solid rgba(0,0,0,.1);
+  transform:rotateY(-90deg) translateZ(calc(var(--d)/2));
+  top:0; left:0;
+}
+
+/* Верхняя */
+.kf-top {
+  width:var(--w); height:var(--d);
+  background:linear-gradient(160deg,var(--ct),color-mix(in srgb,var(--ct) 80%,white));
+  border:1.5px solid rgba(255,255,255,.28);
+  transform:rotateX(90deg) translateZ(calc(-1 * var(--h) + var(--d)/2));
+  top:0; left:0;
+  border-radius:2px 2px 0 0;
+}
+.kf-top::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.25) 0%,transparent 60%);
+}
+
+/* Заголовок колонки — полоска вверху передней грани */
+.col-header {
+  position:absolute; top:0; left:0; right:0;
+  height:22px;
+  background:rgba(0,0,0,.18);
+  display:flex; align-items:center; gap:5px;
+  padding:0 7px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  font-size:7.5px; font-weight:900; color:rgba(255,255,255,.9);
+  letter-spacing:.6px; text-transform:uppercase;
+}
+.col-dot {
+  width:7px; height:7px; border-radius:50%;
+  flex-shrink:0;
+  box-shadow:0 0 4px currentColor;
+}
+
+/* Мини-карточки задач внутри колонки */
+.mini-cards {
+  position:absolute; top:26px; left:5px; right:5px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.mini-card {
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:3px;
+  padding:4px 5px;
+  font-size:6px; font-weight:700; color:rgba(255,255,255,.88);
+  line-height:1.3;
+  backdrop-filter:blur(4px);
+  transition:background .2s;
+}
+.mini-card-bar {
+  margin-top:3px;
+  height:2px; border-radius:99px;
+  background:rgba(255,255,255,.15);
+  overflow:hidden;
+}
+.mini-card-bar-fill {
+  height:100%; border-radius:99px;
+  background:rgba(255,255,255,.6);
+}
+
+/* Счётчик задач на верхней грани */
+.col-count {
+  position:absolute;
+  top:8px; left:50%; transform:translateX(-50%);
+  font-family:'Nunito',sans-serif;
+  font-size:16px; font-weight:900; color:rgba(255,255,255,.9);
+  text-shadow:0 0 8px rgba(255,255,255,.4);
+  white-space:nowrap;
+}
+
+/* Колонки — позиции и цвета */
+.kbox-a {
+  left:42px; top:calc(280px - var(--h) - 14px);
+  --h:160px; --d:90px; --w:64px;
+  --ct:#6B9BF5; --cf:#3B6AC1; --cs:#2550a8; --cb:#1a3d8a;
+  animation:colFloat 4s ease-in-out infinite 0s;
+}
+.kbox-b {
+  left:127px; top:calc(280px - var(--h) - 14px);
+  --h:115px; --d:90px; --w:64px;
+  --ct:#F5A623; --cf:#d48a10; --cs:#a86c08; --cb:#7d5006;
+  animation:colFloat 4s ease-in-out infinite 0.6s;
+}
+.kbox-c {
+  left:212px; top:calc(280px - var(--h) - 14px);
+  --h:75px; --d:90px; --w:64px;
+  --ct:#2ECC8A; --cf:#21a96e; --cs:#178554; --cb:#0e5e3c;
+  animation:colFloat 4s ease-in-out infinite 1.2s;
+}
+@keyframes colFloat {
+  0%,100%{transform:translateY(0)}
+  50%    {transform:translateY(-4px)}
+}
+
+/* ── ПЛАВАЮЩИЕ КАРТОЧКИ ── */
+.orbit-card {
+  position:absolute;
+  transform-style:preserve-3d;
+  width:70px; height:32px;
+  border-radius:5px;
+  background:rgba(255,255,255,.95);
+  border:1.5px solid rgba(59,106,193,.3);
+  box-shadow:0 6px 20px rgba(30,50,120,.2),0 2px 6px rgba(0,0,0,.1);
+  display:flex; flex-direction:column; justify-content:center;
+  padding:4px 7px; gap:3px;
+}
+[data-theme="dark"] .orbit-card{
+  background:rgba(22,27,39,.95);
+  border-color:rgba(91,142,240,.35);
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+.oc-dot {
+  width:6px; height:6px; border-radius:50%; flex-shrink:0;
+}
+.oc-title { font-size:6.5px; font-weight:800; color:#111827; display:flex; align-items:center; gap:4px; }
+[data-theme="dark"] .oc-title{color:#E2E8F8}
+.oc-bar { height:2px; border-radius:99px; background:#DDE3EF; overflow:hidden; }
+[data-theme="dark"] .oc-bar{background:#232D42}
+.oc-bar-fill { height:100%; border-radius:99px; }
+
+.oc1 {
+  left:22px; top:30px;
+  animation:ocFloat1 3.6s ease-in-out infinite;
+}
+.oc2 {
+  left:116px; top:55px;
+  animation:ocFloat2 4.4s ease-in-out infinite .5s;
+}
+.oc3 {
+  left:205px; top:80px;
+  animation:ocFloat3 3.9s ease-in-out infinite 1s;
+}
+@keyframes ocFloat1 {
+  0%,100%{transform:translateZ(70px) translateY(0) rotateX(6deg)}
+  50%    {transform:translateZ(70px) translateY(-10px) rotateX(6deg)}
+}
+@keyframes ocFloat2 {
+  0%,100%{transform:translateZ(70px) translateY(0) rotateX(6deg)}
+  50%    {transform:translateZ(70px) translateY(-12px) rotateX(6deg)}
+}
+@keyframes ocFloat3 {
+  0%,100%{transform:translateZ(70px) translateY(0) rotateX(6deg)}
+  50%    {transform:translateZ(70px) translateY(-8px) rotateX(6deg)}
+}
+
+/* Нить от карточки к колонке */
+.oc-thread {
+  position:absolute;
+  width:1px;
+  background:linear-gradient(180deg,rgba(91,142,240,.5),transparent);
+  transform-origin:top center;
+  pointer-events:none;
+}
+
+/* ── ОРБИТАЛЬНЫЕ ЧАСТИЦЫ ── */
+.orbit-ring {
+  position:absolute;
+  width:320px; height:320px;
+  left:10px; top:20px;
+  transform-style:preserve-3d;
+  animation:orbitRing 20s linear infinite;
+  pointer-events:none;
+}
+@keyframes orbitRing{ 0%{transform:rotateX(-24deg) rotateY(0deg)}100%{transform:rotateX(-24deg) rotateY(360deg)} }
+
+.orb {
+  position:absolute;
+  width:6px; height:6px; border-radius:50%;
+  background:var(--accent2);
+  box-shadow:0 0 6px var(--accent2),0 0 12px var(--accent2);
+  top:50%; left:50%;
+}
+.orb1{transform:translateX(150px) translateY(-3px); opacity:.7; animation:orbPulse 2s ease-in-out infinite}
+.orb2{transform:translateX(-150px) translateY(-3px); opacity:.5; width:4px;height:4px; animation:orbPulse 2s ease-in-out infinite .7s}
+.orb3{transform:translateX(0px) translateY(150px); opacity:.4; width:3px;height:3px; background:var(--accent3);box-shadow:0 0 4px var(--accent3); animation:orbPulse 2s ease-in-out infinite 1.4s}
+@keyframes orbPulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* Вертикальные части-кресты */
+.v-orb1{transform:translateX(3px) translateY(-150px) translateZ(0); opacity:.35; width:4px;height:4px;background:#9B51E0;box-shadow:0 0 6px #9B51E0}
+
+/* ── СТАТИСТИКА под сценой ── */
+.scene-stats {
+  display:flex; gap:16px;
+}
+.stat-pill {
+  display:flex; align-items:center; gap:6px;
+  background:var(--bg2);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  padding:5px 12px;
+  font-size:11px; font-weight:700;
+  color:var(--text2);
+  box-shadow:var(--shadow);
+}
+.stat-pill-dot {
+  width:8px; height:8px; border-radius:50%;
+}
+
+/* ── BADGE ── */
+.scene-badge {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;
+  font-family:'Nunito',sans-serif;
+  font-size:10px; font-weight:900;
+  padding:5px 14px; border-radius:20px;
+  letter-spacing:.5px;
+  box-shadow:0 4px 14px rgba(59,106,193,.45);
+  animation:badgePulse 2.5s ease-in-out infinite;
+}
+@keyframes badgePulse{
+  0%,100%{box-shadow:0 4px 14px rgba(59,106,193,.4)}
+  50%    {box-shadow:0 4px 24px rgba(91,142,240,.75)}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<button class="theme-toggle-auth" id="themeToggle" title="Сменить тему">
+  <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<div class="auth-wrap">
+
+  <!-- ============================================================
+       3D CSS ЭЛЕМЕНТ v2 — Улучшенный Tridiv-style канбан
+       Улучшения: полные 6-гранные коробки, реалистичные тени,
+       inner mini-cards с прогресс-барами, орбитальные частицы,
+       плавающие карточки с деталями, статистика, свечение.
+       ============================================================ -->
+  <div class="scene-3d">
+    <div class="scene-3d-title">TaskFlow Board</div>
+    <div class="scene-3d-sub">CSS 3D · Tridiv-style · Pure CSS</div>
+
+    <div class="css3d-stage" id="stage3d">
+
+      <!-- Орбитальные частицы (вращаются независимо) -->
+      <div class="orbit-ring">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+        <div class="orb v-orb1"></div>
+      </div>
+
+      <div class="css3d-group" id="group3d">
+
+        <!-- ──── ПЛАТФОРМА-СТОЛ ──── -->
+        <div class="board-table">
+          <div class="bt-top"></div>
+          <div class="bt-front"></div>
+          <div class="bt-right"></div>
+          <div class="bt-back"></div>
+        </div>
+
+        <!-- ──── КОЛОНКА A: В работе (синяя, высокая) ──── -->
+        <div class="kbox kbox-a">
+          <div class="kf kf-front">
+            <div class="col-header">
+              <div class="col-dot" style="color:#7BA7FF;background:#7BA7FF"></div>
+              В работе
+            </div>
+            <div class="mini-cards">
+              <div class="mini-card">
+                Разработка API
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:65%"></div></div>
+              </div>
+              <div class="mini-card">
+                UI дизайн
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:40%"></div></div>
+              </div>
+              <div class="mini-card">
+                Тесты
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:20%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="kf kf-back"></div>
+          <div class="kf kf-right"></div>
+          <div class="kf kf-left"></div>
+          <div class="kf kf-top">
+            <div class="col-count">3</div>
+          </div>
+        </div>
+
+        <!-- ──── КОЛОНКА B: Проверка (оранжевая, средняя) ──── -->
+        <div class="kbox kbox-b">
+          <div class="kf kf-front">
+            <div class="col-header">
+              <div class="col-dot" style="color:#F5A623;background:#F5A623"></div>
+              Проверка
+            </div>
+            <div class="mini-cards">
+              <div class="mini-card">
+                Код-ревью
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:80%"></div></div>
+              </div>
+              <div class="mini-card">
+                QA тест
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:55%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="kf kf-back"></div>
+          <div class="kf kf-right"></div>
+          <div class="kf kf-left"></div>
+          <div class="kf kf-top">
+            <div class="col-count">2</div>
+          </div>
+        </div>
+
+        <!-- ──── КОЛОНКА C: Готово (зелёная, низкая) ──── -->
+        <div class="kbox kbox-c">
+          <div class="kf kf-front">
+            <div class="col-header">
+              <div class="col-dot" style="color:#2ECC8A;background:#2ECC8A"></div>
+              Готово
+            </div>
+            <div class="mini-cards">
+              <div class="mini-card">
+                Деплой
+                <div class="mini-card-bar"><div class="mini-card-bar-fill" style="width:100%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="kf kf-back"></div>
+          <div class="kf kf-right"></div>
+          <div class="kf kf-left"></div>
+          <div class="kf kf-top">
+            <div class="col-count">1</div>
+          </div>
+        </div>
+
+        <!-- ──── ПЛАВАЮЩИЕ КАРТОЧКИ ──── -->
+        <!-- Карточка над колонкой A -->
+        <div class="orbit-card oc1">
+          <div class="oc-title">
+            <div class="oc-dot" style="background:#E85454"></div>
+            Новая задача
+          </div>
+          <div class="oc-bar"><div class="oc-bar-fill" style="width:15%;background:#E85454"></div></div>
+        </div>
+
+        <!-- Карточка над колонкой B -->
+        <div class="orbit-card oc2">
+          <div class="oc-title">
+            <div class="oc-dot" style="background:#F5A623"></div>
+            На ревью
+          </div>
+          <div class="oc-bar"><div class="oc-bar-fill" style="width:70%;background:#F5A623"></div></div>
+        </div>
+
+        <!-- Карточка над колонкой C -->
+        <div class="orbit-card oc3">
+          <div class="oc-title">
+            <div class="oc-dot" style="background:#2ECC8A"></div>
+            Завершено
+          </div>
+          <div class="oc-bar"><div class="oc-bar-fill" style="width:100%;background:#2ECC8A"></div></div>
+        </div>
+
+      </div><!-- /css3d-group -->
+    </div><!-- /css3d-stage -->
+
+    <div class="scene-3d-hint">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 9l7 7 7-7"/></svg>
+      Потяните для вращения
+    </div>
+
+    <!-- Статистика -->
+    <div class="scene-stats">
+      <div class="stat-pill">
+        <div class="stat-pill-dot" style="background:#3B6AC1"></div>
+        3 в работе
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-dot" style="background:#F5A623"></div>
+        2 ревью
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-dot" style="background:#2ECC8A"></div>
+        1 готово
+      </div>
+    </div>
+
+    <div class="scene-badge">✦ CSS 3D · TaskFlow v5</div>
+  </div><!-- /scene-3d -->
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="url(#ag)"/>
+          <defs><linearGradient id="ag" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#5B8EF0"/><stop offset="100%" stop-color="#3B6AC1"/></linearGradient></defs>
+          <path d="M8 10h6v3H8zM8 15h6v3H8zM8 20h6v3H8zM18 10h6v3h-6zM18 15h6v3h-6z" fill="white"/>
+          <rect x="18" y="20" width="6" height="3" rx="1" fill="white" opacity=".5"/>
+        </svg>
+        <span class="auth-logo-text">TaskFlow</span>
+        <span class="auth-logo-badge">v5</span>
+      </div>
+      <div class="auth-school">ГАПОУ КК «Ленинградский социально-педагогический колледж»</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Вход</button>
+      <button class="auth-tab" data-tab="register">Регистрация</button>
+      <button class="auth-tab" data-tab="switch">Профили</button>
+    </div>
+
+    <div class="auth-body">
+
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="tab-login">
+        <div class="auth-msg" id="loginMsg"></div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="email@lspk.ru" autocomplete="email">
+          <div class="field-error" id="loginEmailErr">Введите корректный email</div>
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="Ваш пароль" autocomplete="current-password">
+            <button class="pass-toggle" type="button" data-target="loginPass">👁</button>
+          </div>
+          <div class="field-error" id="loginPassErr">Введите пароль</div>
+        </div>
+        <div style="text-align:right;margin-bottom:14px">
+          <button class="auth-link" id="btnForgot">Забыли пароль?</button>
+        </div>
+        <button class="btn-auth" id="btnLogin">Войти в систему</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-panel" id="tab-register">
+        <div class="auth-msg" id="regMsg"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Фамилия Имя *</label>
+            <input type="text" id="regName" placeholder="Козлов Алексей">
+          </div>
+          <div class="form-group">
+            <label>Инициалы *</label>
+            <input type="text" id="regInitials" placeholder="АК" maxlength="3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Должность</label>
+          <input type="text" id="regRole" placeholder="Преподаватель информатики">
+        </div>
+        <div class="form-group">
+          <label>Отдел / Кафедра</label>
+          <select id="regDept">
+            <option value="Кафедра информатики">Кафедра информатики</option>
+            <option value="Кафедра педагогики">Кафедра педагогики</option>
+            <option value="Кафедра дошкольного образования">Кафедра дошкольного образования</option>
+            <option value="Кафедра начального образования">Кафедра начального образования</option>
+            <option value="Администрация">Администрация</option>
+            <option value="Методический отдел">Методический отдел</option>
+            <option value="Учебная часть">Учебная часть</option>
+            <option value="Библиотека">Библиотека</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="regEmail" placeholder="email@lspk.ru" autocomplete="email">
+          <div class="field-error" id="regEmailErr">Введите корректный email</div>
+        </div>
+        <div class="form-group">
+          <label>Пароль *</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPass" placeholder="Минимум 6 символов" autocomplete="new-password">
+            <button class="pass-toggle" type="button" data-target="regPass">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="field-error" id="regPassErr">Пароль должен быть не менее 6 символов</div>
+        </div>
+        <div class="form-group">
+          <label>Повторите пароль *</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPass2" placeholder="Повторите пароль" autocomplete="new-password">
+            <button class="pass-toggle" type="button" data-target="regPass2">👁</button>
+          </div>
+          <div class="field-error" id="regPass2Err">Пароли не совпадают</div>
+        </div>
+        <button class="btn-auth" id="btnRegister">Создать аккаунт</button>
+      </div>
+
+      <!-- SWITCH PROFILE -->
+      <div class="auth-panel" id="tab-switch">
+        <div class="auth-msg" id="switchMsg"></div>
+        <p style="font-size:12px;color:var(--text3);font-weight:600;margin-bottom:12px">Выберите профиль для входа:</p>
+        <div class="profiles-list" id="profilesList"></div>
+        <div class="auth-msg info show" id="switchHint">
+          💡 Зарегистрированные профили сохраняются локально в браузере
+        </div>
+        <button class="btn-auth" id="btnSwitchLogin" style="margin-top:10px">Войти как выбранный</button>
+        <div class="divider">или</div>
+        <button class="btn-auth" id="btnGoRegister" style="background:var(--bg3);color:var(--text);box-shadow:none">
+          + Создать новый профиль
+        </button>
+      </div>
+
+      <!-- FORGOT PASSWORD (shown as overlay within login tab) -->
+      <div class="auth-panel" id="tab-forgot">
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="font-size:32px;margin-bottom:8px">🔑</div>
+          <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px">Восстановление пароля</div>
+          <div style="font-size:12px;color:var(--text3);font-weight:600">Введите email — мы покажем подсказку</div>
+        </div>
+        <div class="auth-msg" id="forgotMsg"></div>
+        <div class="form-group">
+          <label>Email аккаунта</label>
+          <input type="email" id="forgotEmail" placeholder="email@lspk.ru">
+          <div class="field-error" id="forgotEmailErr">Введите корректный email</div>
+        </div>
+        <div id="forgotHintBox" style="display:none;background:var(--bg3);border-radius:10px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px">ПОДСКАЗКА</div>
+          <div id="forgotHintText" style="font-size:13px;font-weight:600;color:var(--text)"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px">Если не помните — обратитесь к администратору системы.</div>
+        </div>
+        <button class="btn-auth" id="btnForgotSend">Найти аккаунт</button>
+        <div style="text-align:center;margin-top:14px">
+          <button class="auth-link" id="btnBackToLogin">← Назад ко входу</button>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /auth-card -->
+</div><!-- /auth-wrap -->
+
+<script>
+// ===== THEME =====
+let dark = localStorage.getItem('tf5_dark') === '1';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('iconSun').style.display = dark ? 'none' : '';
+  document.getElementById('iconMoon').style.display = dark ? '' : 'none';
+}
+applyTheme();
+document.getElementById('themeToggle').addEventListener('click', () => {
+  dark = !dark; localStorage.setItem('tf5_dark', dark ? '1' : '0'); applyTheme();
+});
+
+// ===== PARTICLES =====
+(function() {
+  const canvas = document.getElementById('bg'), ctx = canvas.getContext('2d');
+  let W, H, particles = [], mx = 0, my = 0;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function rp() { return { x: Math.random()*W, y: Math.random()*H, r: Math.random()*2+.5, vx: (Math.random()-.5)*.3, vy: (Math.random()-.5)*.3, alpha: Math.random()*.5+.1, pulse: Math.random()*Math.PI*2 }; }
+  for (let i = 0; i < 50; i++) particles.push(rp());
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    particles.forEach(p => {
+      const dx = mx-p.x, dy = my-p.y, dist = Math.sqrt(dx*dx+dy*dy);
+      if (dist < 150) { p.vx += dx/dist*.006; p.vy += dy/dist*.006; }
+      p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      p.pulse += .03;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + Math.sin(p.pulse)*.4, 0, Math.PI*2);
+      ctx.fillStyle = isDark ? `rgba(91,142,240,${p.alpha*.6})` : `rgba(59,106,193,${p.alpha*.25})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// ===== AUTH STORAGE HELPERS =====
+function getUsers() { return JSON.parse(localStorage.getItem('tf5_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('tf5_users', JSON.stringify(u)); }
+function getCurrentUser() { return JSON.parse(localStorage.getItem('tf5_currentUser') || 'null'); }
+
+// Redirect if already logged in
+if (getCurrentUser()) { window.location.href = 'index.html'; }
+
+// ===== TABS =====
+let activeTab = 'login';
+document.querySelectorAll('.auth-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+function switchTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'switch') renderProfilesList();
+  clearMessages();
+}
+
+function clearMessages() {
+  document.querySelectorAll('.auth-msg').forEach(m => { m.className = 'auth-msg'; m.textContent = ''; });
+  document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+  document.getElementById('switchHint').className = 'auth-msg info show';
+  document.getElementById('switchHint').textContent = '💡 Зарегистрированные профили сохраняются локально в браузере';
+}
+
+// ===== PASSWORD TOGGLE =====
+document.querySelectorAll('.pass-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.target);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  });
+});
+
+// ===== STRENGTH =====
+document.getElementById('regPass').addEventListener('input', function() {
+  const v = this.value, fill = document.getElementById('strengthFill');
+  let s = 0;
+  if (v.length >= 6) s++;
+  if (v.length >= 10) s++;
+  if (/[A-Z]/.test(v) || /[А-ЯЁ]/.test(v)) s++;
+  if (/[0-9]/.test(v)) s++;
+  if (/[^a-zA-Zа-яА-ЯёЁ0-9]/.test(v)) s++;
+  const pct = (s / 5) * 100;
+  fill.style.width = pct + '%';
+  fill.style.background = pct < 40 ? '#E85454' : pct < 70 ? '#F5A623' : '#2ECC8A';
+});
+
+// ===== SHOW/HIDE MESSAGE =====
+function showMsg(id, text, type = 'error') {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = `auth-msg ${type} show`;
+}
+
+// ===== LOGIN =====
+document.getElementById('btnLogin').addEventListener('click', () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  let ok = true;
+
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    document.getElementById('loginEmail').classList.add('error');
+    document.getElementById('loginEmailErr').classList.add('show');
+    ok = false;
+  }
+  if (!pass) {
+    document.getElementById('loginPass').classList.add('error');
+    document.getElementById('loginPassErr').classList.add('show');
+    ok = false;
+  }
+  if (!ok) return;
+
+  const users = getUsers();
+  const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === btoa(pass));
+  if (!user) {
+    showMsg('loginMsg', '❌ Неверный email или пароль', 'error');
+    return;
+  }
+
+  loginAs(user);
+});
+
+document.getElementById('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginPass').focus(); });
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btnLogin').click(); });
+
+// ===== REGISTER =====
+document.getElementById('btnRegister').addEventListener('click', () => {
+  const name = document.getElementById('regName').value.trim();
+  const initials = document.getElementById('regInitials').value.trim().toUpperCase();
+  const role = document.getElementById('regRole').value.trim();
+  const dept = document.getElementById('regDept').value;
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  let ok = true;
+
+  // clear
+  document.querySelectorAll('#tab-register .field-error').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('#tab-register input').forEach(i => i.classList.remove('error'));
+
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    document.getElementById('regEmail').classList.add('error');
+    document.getElementById('regEmailErr').classList.add('show');
+    ok = false;
+  }
+  if (!pass || pass.length < 6) {
+    document.getElementById('regPass').classList.add('error');
+    document.getElementById('regPassErr').classList.add('show');
+    ok = false;
+  }
+  if (pass !== pass2) {
+    document.getElementById('regPass2').classList.add('error');
+    document.getElementById('regPass2Err').classList.add('show');
+    ok = false;
+  }
+  if (!name) { document.getElementById('regName').classList.add('error'); ok = false; }
+  if (!initials) { document.getElementById('regInitials').classList.add('error'); ok = false; }
+  if (!ok) return;
+
+  const users = getUsers();
+  if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+    showMsg('regMsg', '❌ Этот email уже зарегистрирован', 'error');
+    return;
+  }
+
+  const COLORS = ['#3B6AC1','#9B51E0','#2ECC8A','#F5A623','#E85454','#2BC0B4','#E91E63'];
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const hint = pass.charAt(0) + '*'.repeat(pass.length - 2) + pass.charAt(pass.length - 1);
+
+  const newUser = {
+    id: Date.now(),
+    name: name || email.split('@')[0],
+    initials: initials || name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(),
+    role: role || 'Сотрудник',
+    dept,
+    email,
+    phone: '',
+    color,
+    avatar: null,
+    password: btoa(pass),
+    hint,
+    createdAt: new Date().toISOString(),
+  };
+
+  users.push(newUser);
+  saveUsers(users);
+  showMsg('regMsg', '✅ Аккаунт создан! Выполняется вход...', 'success');
+  setTimeout(() => loginAs(newUser), 1000);
+});
+
+// ===== FORGOT PASSWORD =====
+document.getElementById('btnForgot').addEventListener('click', () => switchTab('forgot'));
+document.getElementById('btnBackToLogin').addEventListener('click', () => switchTab('login'));
+
+document.getElementById('btnForgotSend').addEventListener('click', () => {
+  const email = document.getElementById('forgotEmail').value.trim();
+  document.getElementById('forgotHintBox').style.display = 'none';
+
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    document.getElementById('forgotEmail').classList.add('error');
+    document.getElementById('forgotEmailErr').classList.add('show');
+    return;
+  }
+  document.getElementById('forgotEmail').classList.remove('error');
+  document.getElementById('forgotEmailErr').classList.remove('show');
+
+  const users = getUsers();
+  const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!user) {
+    showMsg('forgotMsg', '❌ Аккаунт с таким email не найден', 'error');
+    return;
+  }
+
+  document.getElementById('forgotMsg').className = 'auth-msg';
+  document.getElementById('forgotHintText').textContent = user.hint || '(подсказка не задана)';
+  document.getElementById('forgotHintBox').style.display = 'block';
+});
+
+// ===== SWITCH PROFILE =====
+let selectedUserId = null;
+
+function renderProfilesList() {
+  const list = document.getElementById('profilesList');
+  const users = getUsers();
+  list.innerHTML = '';
+  selectedUserId = null;
+
+  if (!users.length) {
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">Нет зарегистрированных профилей</div>';
+    return;
+  }
+
+  users.forEach(u => {
+    const row = document.createElement('div');
+    row.className = 'profile-row';
+    const avatarHtml = u.avatar
+      ? `<div class="prow-avatar"><img src="${u.avatar}" alt=""></div>`
+      : `<div class="prow-avatar" style="background:${u.color}">${u.initials}</div>`;
+    row.innerHTML = `
+      ${avatarHtml}
+      <div class="prow-info">
+        <div class="prow-name">${u.name}</div>
+        <div class="prow-role">${u.role} · ${u.dept}</div>
+      </div>
+      <div class="prow-check">✓</div>
+    `;
+    row.addEventListener('click', () => {
+      selectedUserId = u.id;
+      list.querySelectorAll('.profile-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+    });
+    list.appendChild(row);
+  });
+}
+
+document.getElementById('btnSwitchLogin').addEventListener('click', () => {
+  if (!selectedUserId) {
+    showMsg('switchMsg', '⚠️ Выберите профиль для входа', 'error');
+    return;
+  }
+  const user = getUsers().find(u => u.id === selectedUserId);
+  if (user) loginAs(user);
+});
+
+document.getElementById('btnGoRegister').addEventListener('click', () => switchTab('register'));
+
+// ===== LOGIN AS =====
+function loginAs(user) {
+  // Save session
+  localStorage.setItem('tf5_currentUser', JSON.stringify({ id: user.id, email: user.email }));
+
+  // Migrate profile to per-user storage if needed
+  const profileKey = `tf5_profile_${user.id}`;
+  if (!localStorage.getItem(profileKey)) {
+    const profile = {
+      name: user.name, role: user.role, dept: user.dept,
+      email: user.email, phone: user.phone || '',
+      initials: user.initials, avatar: user.avatar || null,
+    };
+    localStorage.setItem(profileKey, JSON.stringify(profile));
+  }
+
+  window.location.href = 'index.html';
+}
+
+// ===== AUDIO SYSTEM =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'click') {
+      // Soft UI click — short pleasant tick
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.12);
+    } else if (type === 'success') {
+      // Success chime — two ascending notes
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.35);
+    } else if (type === 'error') {
+      // Error buzz — low short pulse
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(180, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.18);
+    } else if (type === 'tab') {
+      // Tab switch — light tick
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.09);
+    }
+  } catch(e) {}
+}
+
+// Attach sounds to all buttons
+document.querySelectorAll('button, .auth-tab, .profile-row').forEach(el => {
+  el.addEventListener('click', () => {
+    const id = el.id || '';
+    if (id === 'btnLogin' || id === 'btnRegister' || id === 'btnSwitchLogin') {
+      // sound will be played after validation in respective handlers
+    } else if (el.classList.contains('auth-tab')) {
+      playSound('tab');
+    } else {
+      playSound('click');
+    }
+  });
+});
+
+// Patch login button for success/error sounds
+const _origBtnLogin = document.getElementById('btnLogin');
+_origBtnLogin.addEventListener('click', () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { playSound('error'); return; }
+  const users = getUsers();
+  const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === btoa(pass));
+  playSound(user ? 'success' : 'error');
+}, true); // capture phase so it fires before main handler
+
+// Patch register button
+document.getElementById('btnRegister').addEventListener('click', () => {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  if (!name || !email || !pass || pass !== pass2 || pass.length < 6) playSound('error');
+  else playSound('success');
+}, true);
+
+// Profile row click sound
+document.getElementById('profilesList').addEventListener('click', () => playSound('click'));
+
+// ===== 3D ELEMENT DRAG INTERACTION =====
+(function() {
+  const stage = document.getElementById('stage3d');
+  const group = document.getElementById('group3d');
+  if (!stage || !group) return;
+
+  let isDragging = false, lastX = 0, lastY = 0;
+  let rotY = -35, rotX = -24;
+  let resumeTimer = null;
+
+  function setTransform() {
+    group.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+
+  function startDrag(x, y) {
+    isDragging = true; lastX = x; lastY = y;
+    group.style.animation = 'none';
+    clearTimeout(resumeTimer);
+  }
+  function moveDrag(x, y) {
+    if (!isDragging) return;
+    const dx = x - lastX, dy = y - lastY;
+    rotY += dx * 0.55; rotX -= dy * 0.55;
+    rotX = Math.max(-60, Math.min(-5, rotX));
+    lastX = x; lastY = y;
+    setTransform();
+  }
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    resumeTimer = setTimeout(() => { group.style.animation = ''; }, 2500);
+  }
+
+  stage.addEventListener('mousedown', e => { startDrag(e.clientX, e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+
+  stage.addEventListener('touchstart', e => startDrag(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+  stage.addEventListener('touchmove',  e => moveDrag(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+  stage.addEventListener('touchend', endDrag);
+})();
+
+// ===== INIT =====
+// Pre-populate with demo user if none exist
+(function seedDemo() {
+  const users = getUsers();
+  if (!users.length) {
+    const demo = {
+      id: 1,
+      name: 'Алексей Козлов',
+      initials: 'АК',
+      role: 'Преподаватель информатики',
+      dept: 'Кафедра информатики',
+      email: 'kozlov@lspk.ru',
+      phone: '+7 (861) 457-01-40',
+      color: '#3B6AC1',
+      avatar: null,
+      password: btoa('demo123'),
+      hint: 'd***3',
+      createdAt: new Date().toISOString(),
+    };
+    saveUsers([demo]);
+  }
+})();
+</script>
+</body>
+</html>
